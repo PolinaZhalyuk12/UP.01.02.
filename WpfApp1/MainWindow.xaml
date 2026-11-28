@@ -1,12 +1,92 @@
 ﻿<Window x:Class="WpfApp1.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:WpfApp1"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        
-    </Grid>
+        Title="Транспортная задача"
+        Height="820" Width="1300"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="13">
+    <DockPanel Margin="10">
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button x:Name="BtnNW" Content="1. С-З угол" Width="120" Height="32" Margin="0,0,6,0" Click="BtnNW_Click"/>
+            <Button x:Name="BtnMC" Content="2. Мин. элемент" Width="140" Height="32" Margin="0,0,6,0" Click="BtnMC_Click"/>
+            <Button x:Name="BtnOpt" Content="3. Метод потенциалов" Width="170" Height="32" Margin="0,0,6,0" Click="BtnOpt_Click"/>
+            <Button x:Name="BtnAll" Content="▶ Решить всё" Width="130" Height="32" Margin="0,0,16,0" Background="LightGreen" Click="BtnAll_Click"/>
+            <Button x:Name="BtnImport" Content="📂 Загрузить из Excel" Width="180" Height="32" Margin="0,0,6,0" Click="BtnImport_Click"/>
+            <Button x:Name="BtnExport" Content="💾 Выгрузить в Excel" Width="180" Height="32" Margin="0,0,16,0" Click="BtnExport_Click"/>
+            <Button x:Name="BtnClearTable" Content="🧹 Очистить таблицу" Width="160" Height="32"
+            Margin="0,0,6,0" Background="Khaki" Click="BtnClearTable_Click"/>
+            <Button x:Name="BtnClearResults" Content="🗑 Очистить результаты" Width="170" Height="32"
+            Background="LightCoral" Click="BtnClearResults_Click"/>
+        </StackPanel>
+
+        <TextBlock x:Name="TxtHeader" DockPanel.Dock="Top"
+                   FontSize="15" FontWeight="Bold"
+                   Margin="0,0,0,10"
+                   Text="Введите исходные данные и нажмите «Решить всё»"/>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="520"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <DockPanel Grid.Column="0">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock Text="Поставщиков:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBox x:Name="TxtSuppliers" Width="40" Text="3" VerticalContentAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="Потребителей:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBox x:Name="TxtConsumers" Width="40" Text="5" VerticalContentAlignment="Center" Margin="0,0,10,0"/>
+                    <Button Content="Применить" Width="90" Height="26" Click="BtnApplySize_Click" Margin="0,0,6,0"/>
+                    <Button Content="+ Строка" Width="80" Height="26" Click="BtnAddRow_Click" Margin="0,0,6,0"/>
+                    <Button Content="+ Столбец" Width="85" Height="26" Click="BtnAddCol_Click" Margin="0,0,6,0"/>
+                    <Button Content="− Строка" Width="80" Height="26" Click="BtnDelRow_Click" Margin="0,0,6,0"/>
+                    <Button Content="− Столбец" Width="85" Height="26" Click="BtnDelCol_Click"/>
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Bottom" Foreground="Gray"
+                           TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="Ячейки редактируются двойным кликом. Строка «Потребности» — только значения."/>
+
+                <DataGrid x:Name="GridInput"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          HeadersVisibility="All"
+                          GridLinesVisibility="All"
+                          RowHeaderWidth="0"/>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Width="6"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Stretch"
+                          Background="LightGray"/>
+
+            <Grid Grid.Column="2" Margin="10,0,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0">
+                    <Grid x:Name="GridResult"/>
+                    <TextBlock x:Name="TxtCost" Margin="0,12,0,0"
+                               FontSize="15" FontWeight="Bold"
+                               Foreground="DarkGreen"/>
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="1" Margin="0,10,0,0"
+                              VerticalScrollBarVisibility="Auto">
+                    <TextBox x:Name="TxtLog"
+                             IsReadOnly="True"
+                             FontFamily="Consolas" FontSize="12"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"/>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </DockPanel>
 </Window>
