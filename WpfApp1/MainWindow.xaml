@@ -12,7 +12,6 @@
             <Button x:Name="BtnMC" Content="2. Мин. элемент" Width="140" Height="32" Margin="0,0,6,0" Click="BtnMC_Click"/>
             <Button x:Name="BtnOpt" Content="3. Метод потенциалов" Width="170" Height="32" Margin="0,0,6,0" Click="BtnOpt_Click"/>
             <Button x:Name="BtnAll" Content="▶ Решить всё" Width="130" Height="32" Margin="0,0,16,0" Background="LightGreen" Click="BtnAll_Click"/>
-            <Button x:Name="BtnImport" Content="📂 Загрузить из Excel" Width="180" Height="32" Margin="0,0,6,0" Click="BtnImport_Click"/>
             <Button x:Name="BtnExport" Content="💾 Выгрузить в Excel" Width="180" Height="32" Margin="0,0,16,0" Click="BtnExport_Click"/>
             <Button x:Name="BtnClearTable" Content="🧹 Очистить таблицу" Width="160" Height="32"
             Margin="0,0,6,0" Background="Khaki" Click="BtnClearTable_Click"/>
@@ -55,7 +54,8 @@
                           CanUserDeleteRows="False"
                           HeadersVisibility="All"
                           GridLinesVisibility="All"
-                          RowHeaderWidth="0"/>
+                          RowHeaderWidth="0"
+                          IsReadOnly="False"/>
             </DockPanel>
 
             <GridSplitter Grid.Column="1" Width="6"

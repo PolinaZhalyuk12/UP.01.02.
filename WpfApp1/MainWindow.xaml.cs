@@ -96,16 +96,14 @@ namespace WpfApp1
                 col.Header = _inputTable.Columns[j].ColumnName;
                 col.Binding = new System.Windows.Data.Binding("[" + j + "]");
                 col.Width = new DataGridLength(70);
-                if (_inputTable.Columns[j].ColumnName == "Запас")
-                    col.IsReadOnly = true;
+                
                 GridInput.Columns.Add(col);
             }
         }
 
         private void GridInput_LoadingRow(object sender, DataGridRowEventArgs e)
         {
-            if (e.Row.GetIndex() == _inputTable.Rows.Count - 1)
-                e.Row.IsEnabled = false;
+           
         }
 
         private void BtnApplySize_Click(object sender, RoutedEventArgs e)
@@ -298,7 +296,62 @@ namespace WpfApp1
         {
             try
             {
-                _problem = ReadProblemFromEditor(false);
+                TransportProblem rawProblem = ReadProblemFromEditor(false);
+
+                int sumA = 0; foreach (var a in rawProblem.Supply) sumA += a;
+                int sumB = 0; foreach (var b in rawProblem.Demand) sumB += b;
+
+                if (sumA != sumB)
+                {
+                    int diff = Math.Abs(sumA - sumB);
+
+                    if (sumA > sumB) 
+                    {
+                        int newN = rawProblem.N + 1;
+                        int[] newDemand = new int[newN];
+                        Array.Copy(rawProblem.Demand, newDemand, rawProblem.N);
+                        newDemand[newN - 1] = diff;
+
+                        int[,] newCosts = new int[rawProblem.M, newN];
+                        for (int i = 0; i < rawProblem.M; i++)
+                        {
+                            for (int j = 0; j < rawProblem.N; j++)
+                                newCosts[i, j] = rawProblem.Costs[i, j];
+                            newCosts[i, newN - 1] = 0; 
+                        }
+
+                        _problem = new TransportProblem(rawProblem.Supply, newDemand, newCosts);
+                        _problem.HasFictitiousCol = true;
+                        _problem.HasFictitiousRow = false;
+                    }
+                    else 
+                    {
+                        int newM = rawProblem.M + 1;
+                        int[] newSupply = new int[newM];
+                        Array.Copy(rawProblem.Supply, newSupply, rawProblem.M);
+                        newSupply[newM - 1] = diff;
+
+                        int[,] newCosts = new int[newM, rawProblem.N];
+                        for (int i = 0; i < rawProblem.M; i++)
+                        {
+                            for (int j = 0; j < rawProblem.N; j++)
+                                newCosts[i, j] = rawProblem.Costs[i, j];
+                        }
+                        for (int j = 0; j < rawProblem.N; j++)
+                            newCosts[newM - 1, j] = 0; 
+
+                        _problem = new TransportProblem(newSupply, rawProblem.Demand, newCosts);
+                        _problem.HasFictitiousRow = true;
+                        _problem.HasFictitiousCol = false;
+                    }
+                }
+                else
+                {
+                    _problem = rawProblem;
+                    _problem.HasFictitiousRow = false;
+                    _problem.HasFictitiousCol = false;
+                }
+
                 return true;
             }
             catch (Exception ex)
@@ -395,41 +448,7 @@ namespace WpfApp1
             TxtLog.Text = sb.ToString();
         }
 
-        private void BtnImport_Click(object sender, RoutedEventArgs e)
-        {
-            OpenFileDialog dlg = new OpenFileDialog();
-            dlg.Filter = "Excel файлы (*.xlsx)|*.xlsx";
-            dlg.Title = "Выберите файл с исходными данными";
-            if (dlg.ShowDialog() != true) return;
-
-            try
-            {
-                _problem = ExcelService.Import(dlg.FileName, null);
-                _planNW = null;
-                _planMC = null;
-                _planOpt = null;
-                _costNW = 0;
-                _costMC = 0;
-                _costOpt = 0;
-                _lastLog = "";
-
-                GridResult.Children.Clear();
-                LoadProblemToEditor(_problem);
-                TxtHeader.Text = "Данные загружены из: " + Path.GetFileName(dlg.FileName);
-                TxtCost.Text = "";
-                TxtLog.Text =
-                    "Загружена задача:\n" +
-                    "  Поставщиков: " + _problem.M + "\n" +
-                    "  Потребителей: " + _problem.N + "\n" +
-                    "  Сумма запасов = " + SumArray(_problem.Supply) + "\n" +
-                    "  Сумма потребностей = " + SumArray(_problem.Demand);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Ошибка чтения Excel:\n" + ex.Message, "Ошибка",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
+        
 
         private static int SumArray(int[] arr)
         {
@@ -523,36 +542,36 @@ namespace WpfApp1
             GridResult.RowDefinitions.Clear();
             GridResult.ColumnDefinitions.Clear();
 
-            int m = _problem.M;
-            int n = _problem.N;
+            int showM = _problem.M - (_problem.HasFictitiousRow ? 1 : 0);
+            int showN = _problem.N - (_problem.HasFictitiousCol ? 1 : 0);
 
-            for (int r = 0; r <= m + 1; r++)
+            for (int r = 0; r <= showM + 1; r++)
                 GridResult.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            for (int c = 0; c <= n + 1; c++)
+            for (int c = 0; c <= showN + 1; c++)
                 GridResult.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             AddCell("", 0, 0, true, false);
-            for (int j = 0; j < n; j++)
+            for (int j = 0; j < showN; j++)
                 AddCell("B" + (j + 1), 0, j + 1, true, false);
-            AddCell("Запасы", 0, n + 1, true, false);
+            AddCell("Запасы", 0, showN + 1, true, false);
 
-            for (int i = 0; i < m; i++)
+            for (int i = 0; i < showM; i++)
             {
                 AddCell("A" + (i + 1), i + 1, 0, true, false);
-                for (int j = 0; j < n; j++)
+                for (int j = 0; j < showN; j++)
                 {
                     string text = _problem.Costs[i, j].ToString();
                     if (plan[i, j] > 0)
                         text += "\n[" + plan[i, j] + "]";
                     AddCell(text, i + 1, j + 1, false, plan[i, j] > 0);
                 }
-                AddCell(_problem.Supply[i].ToString(), i + 1, n + 1, true, false);
+                AddCell(_problem.Supply[i].ToString(), i + 1, showN + 1, true, false);
             }
 
-            AddCell("Потребности", m + 1, 0, true, false);
-            for (int j = 0; j < n; j++)
-                AddCell(_problem.Demand[j].ToString(), m + 1, j + 1, true, false);
-            AddCell("", m + 1, n + 1, true, false);
+            AddCell("Потребности", showM + 1, 0, true, false);
+            for (int j = 0; j < showN; j++)
+                AddCell(_problem.Demand[j].ToString(), showM + 1, j + 1, true, false);
+            AddCell("", showM + 1, showN + 1, true, false);
         }
 
         private void AddCell(string text, int row, int col, bool bold, bool highlight)

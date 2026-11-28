@@ -22,11 +22,20 @@ namespace WpfApp1.Solvers
 
         public static int[,] Optimize(TransportProblem p, int[,] initialPlan, out List<string> log)
         {
+          
             log = new List<string>();
             int[,] plan = (int[,])initialPlan.Clone();
             int m = p.M, n = p.N;
             int iteration = 0;
+            int baseCells = 0;
+            for (int i = 0; i < m; i++)
+                for (int j = 0; j < n; j++)
+                    if (plan[i, j] > 0) baseCells++;
 
+            if (baseCells < m + n - 1)
+            {
+               
+            }
             while (true)
             {
                 iteration++;
